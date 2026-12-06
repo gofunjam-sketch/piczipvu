@@ -1,0 +1,21 @@
+# ⚠️ 비활성 (2026-08-07, D-006)
+# 이 프로젝트는 mother 프로젝트 pixsorta와의 연결을 끊었고, 당분간 GitLab(또는 어떤) 원격
+# 저장소도 등록하지 않는다. 이 파일은 push될 곳이 없으므로 지금은 아무 파이프라인도 돌지 않는다.
+# 검증 게이트는 로컬 전용이다 — .claude/settings.json(Stop hook) + hooks/pre-commit.
+#
+# 나중에 원격 저장소를 새로 만들면 그대로 재사용한다. 그때 필요한 것:
+#   1. 새 GitLab 프로젝트에 push
+#   2. `windows` 태그 Windows 러너 등록 (WPF/.NET 8.0-windows 빌드라 Linux 공유 러너 불가)
+# 근거: _MD_PicZipVu/Agent_Piczipvu_작업프로세스.md §1.1, _Plan/DECISIONS.md D-006
+
+stages:
+  - verify
+verify:
+  stage: verify
+  tags:
+    - windows
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+  script:
+    - .\verify.bat

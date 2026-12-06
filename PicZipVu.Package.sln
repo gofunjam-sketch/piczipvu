@@ -1,0 +1,23 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{C7167F0D-BC9F-4E6E-AFE1-012C56B48DB5}") = "PicZipVu.Package", "PicZipVu.Package\PicZipVu.Package.wapproj", "{0E7916F8-93A9-45BA-838C-9852F74F95BF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0E7916F8-93A9-45BA-838C-9852F74F95BF}.Debug|x64.ActiveCfg = Debug|x64
+		{0E7916F8-93A9-45BA-838C-9852F74F95BF}.Debug|x64.Build.0 = Debug|x64
+		{0E7916F8-93A9-45BA-838C-9852F74F95BF}.Debug|x64.Deploy.0 = Debug|x64
+		{0E7916F8-93A9-45BA-838C-9852F74F95BF}.Release|x64.ActiveCfg = Release|x64
+		{0E7916F8-93A9-45BA-838C-9852F74F95BF}.Release|x64.Build.0 = Release|x64
+		{0E7916F8-93A9-45BA-838C-9852F74F95BF}.Release|x64.Deploy.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

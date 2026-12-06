@@ -1,0 +1,32 @@
+<Window x:Class="PicZipVu.ZipFileListWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Files in ZIP"
+        Width="500" Height="500"
+        MinWidth="300" MinHeight="200"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+                KeyDown="Window_KeyDown">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Padding="12,6" Background="{DynamicResource PanelBackgroundBrush}">
+            <TextBlock x:Name="HeaderText" FontWeight="SemiBold" FontSize="13"
+                       Foreground="{DynamicResource SecondaryTextBrush}" />
+        </Border>
+        <ListView x:Name="FileListView"
+                  Background="Transparent" BorderThickness="0"
+                  SelectionMode="Single"
+                  PreviewMouseDoubleClick="FileListView_PreviewMouseDoubleClick"
+                  PreviewKeyDown="FileListView_PreviewKeyDown">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding DisplayName}" />
+                </DataTemplate>
+            </ListView.ItemTemplate>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="Padding" Value="8,4" />
+                </Style>
+            </ListView.ItemContainerStyle>
+        </ListView>
+    </DockPanel>
+</Window>

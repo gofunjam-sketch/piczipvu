@@ -1,0 +1,40 @@
+﻿<Window x:Class="PicZipVu.RenameFileDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Rename"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+                KeyDown="Window_KeyDown">
+    <Border Style="{StaticResource CardBorder}" Margin="12" Padding="14">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="10" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="14" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="New name" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" />
+
+            <DockPanel Grid.Row="2" LastChildFill="True">
+                <TextBox x:Name="NameTextBox"
+                         MinWidth="360"
+                         FontSize="13" />
+            <TextBlock x:Name="ExtensionLabel"
+                           Margin="8,0,0,0"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           FontSize="13" />
+            </DockPanel>
+
+            <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button MinWidth="84" Margin="0,0,8,0" Content="Cancel" IsCancel="True" />
+                <Button MinWidth="84" Content="OK" Style="{StaticResource AccentButtonStyle}" IsDefault="True" Click="Ok_Click" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>
+
+

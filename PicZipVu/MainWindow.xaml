@@ -1,0 +1,282 @@
+<Window x:Class="PicZipVu.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PicZipVu"
+        mc:Ignorable="d"
+        Title="PicZipVu" Height="720" Width="1280"
+        MinHeight="600" MinWidth="980"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        DragEnter="Window_DragEnter"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop">
+    <Window.Resources>
+        <DataTemplate x:Key="PreviewLargeTemplate">
+            <Grid>
+                <Image x:Name="PreviewImage" Source="{Binding ImageSource}" ToolTip="{Binding FilePath}" Stretch="Uniform" />
+                <Border x:Name="PreviewLoading" Background="{DynamicResource PanelBackgroundBrush}" Opacity="0.92" Padding="8" CornerRadius="8"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                    <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                </Border>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding ImageSource}" Value="{x:Null}">
+                    <Setter TargetName="PreviewImage" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="PreviewLoading" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <DataTemplate x:Key="PreviewThumbTemplate">
+            <Border Padding="4">
+                <Grid Width="140" Height="140">
+                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Background="{DynamicResource PanelBackgroundBrush}" Opacity="0.9" />
+                    <Image x:Name="ThumbImage" Source="{Binding ImageSource}" ToolTip="{Binding FilePath}" Stretch="Uniform" />
+                    <TextBlock x:Name="ThumbLoading" Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding ImageSource}" Value="{x:Null}">
+                    <Setter TargetName="ThumbImage" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="ThumbLoading" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <ItemsPanelTemplate x:Key="PreviewPanel1">
+            <UniformGrid Columns="1" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="PreviewPanel2">
+            <UniformGrid Columns="2" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="PreviewPanel3">
+            <UniformGrid Columns="3" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="PreviewPanel4">
+            <UniformGrid Rows="2" Columns="2" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="PreviewPanelMany">
+            <WrapPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+
+        <Style x:Key="PaneHeaderStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="16,8" />
+        </Style>
+        <Style x:Key="PaneHeaderTextStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Window.Resources>
+    <Grid Background="{DynamicResource WindowBackgroundBrush}">
+        <DockPanel>
+            <Border DockPanel.Dock="Top"
+                    Background="{DynamicResource PanelBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="0,2">
+                <Menu>
+                    <Menu.ItemContainerStyle>
+                        <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                            <Setter Property="Padding" Value="10,4" />
+                        </Style>
+                    </Menu.ItemContainerStyle>
+                    <MenuItem Header="_Settings">
+                        <MenuItem Header="_Preferences..." Click="Preferences_Click" />
+                    </MenuItem>
+                    <MenuItem Header="_Workspace" x:Name="WorkspaceMenu">
+                        <MenuItem Header="_New Workspace" Click="StartNewWorkspace_Click" />
+                        <MenuItem Header="Save Workspace _As..." Click="SaveWorkspaceAs_Click" />
+                        <MenuItem Header="_Manage Workspaces..." Click="ManageWorkspaces_Click" />
+                    </MenuItem>
+                    <MenuItem Header="_Help">
+                        <MenuItem Header="_About PicZipVu &amp; Open Source Licenses..." Click="AboutLicenses_Click" />
+                    </MenuItem>
+                </Menu>
+            </Border>
+
+            <StatusBar DockPanel.Dock="Bottom" Height="28"
+                       Background="{DynamicResource PanelBackgroundBrush}"
+                       BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+                <StatusBarItem>
+                    <TextBlock x:Name="MainStatusText" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                </StatusBarItem>
+            </StatusBar>
+
+            <Grid Margin="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LeftPaneColumn" Width="*" />
+                <ColumnDefinition x:Name="LeftPaneSplitterColumn" Width="8" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="LeftPaneBorder" Grid.Column="0" Style="{StaticResource CardBorder}" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="2*" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource PaneHeaderStyle}">
+                        <TextBlock Text="Folders" Style="{StaticResource PaneHeaderTextStyle}" />
+                    </Border>
+                    <TreeView Grid.Row="1" x:Name="leftTreeView" Background="Transparent" BorderThickness="0" />
+
+                    <GridSplitter Grid.Row="2" Height="8" HorizontalAlignment="Stretch" />
+
+                    <TabControl Grid.Row="3" Margin="8" Background="Transparent" BorderThickness="0">
+                        <TabItem Header="Favorites">
+                            <ScrollViewer Background="Transparent" BorderThickness="0">
+                                <WrapPanel x:Name="inputFavoritesPanel" />
+                            </ScrollViewer>
+                        </TabItem>
+                        <TabItem Header="History">
+                            <ListView x:Name="inputHistoryListView"
+                                      Background="Transparent" BorderThickness="0"
+                                      PreviewMouseDown="InputHistoryListView_PreviewMouseDown">
+                                <ListView.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Reveal in file explorer" Click="RevealInExplorer_Click_InputHistory" />
+                                    </ContextMenu>
+                                </ListView.ContextMenu>
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem">
+                                        <Setter Property="ContextMenu" Value="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type ListView}}, Path=ContextMenu}" />
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+                            </ListView>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+            </Border>
+
+            <GridSplitter x:Name="LeftPaneSplitter" Grid.Column="1" Width="8" HorizontalAlignment="Stretch" />
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="8" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="0">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Style="{StaticResource PaneHeaderStyle}">
+                            <TextBlock Text="Files" Style="{StaticResource PaneHeaderTextStyle}" />
+                        </Border>
+                        <!-- Current folder path text box -->
+                        <Border DockPanel.Dock="Top" Padding="8,8" Background="{DynamicResource PanelBackgroundBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                            <TextBox x:Name="FolderPathTextBox"
+                                     FontSize="14"
+                                     Foreground="{DynamicResource PrimaryTextBrush}"
+                                     VerticalContentAlignment="Center"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     KeyDown="FolderPathTextBox_KeyDown"
+                                     GotFocus="FolderPathTextBox_GotFocus"
+                                     LostFocus="FolderPathTextBox_LostFocus"
+                                     PreviewMouseLeftButtonDown="FolderPathTextBox_PreviewMouseLeftButtonDown"
+                                     ToolTip="Enter folder path and press Enter to navigate" />
+                        </Border>
+                        <Grid>
+                            <ListView x:Name="fileListView" SelectionMode="Extended" Background="Transparent" BorderThickness="0"
+                                      ContextMenuOpening="FileListView_ContextMenuOpening">
+                            <ListView.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Edit" Tag="Edit" Click="EditImage_Click" />
+                                    <MenuItem Header="Adv. Edit" Tag="AdvEdit" Click="AdvancedEditImage_Click" />
+                                    <MenuItem Header="Resize Image..." Tag="Resize" Click="ResizeImage_Click" />
+                                    <MenuItem Header="Convert Image..." Tag="Convert" Click="ConvertImage_Click" />
+                                    <MenuItem Header="Remove All Tags..." Tag="RemoveTags" Click="RemoveTags_Click" />
+                                </ContextMenu>
+                            </ListView.ContextMenu>
+                            <ListView.View>
+                                <GridView AllowsColumnReorder="False">
+                                    <GridViewColumn Width="30">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock x:Name="IconText" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                           HorizontalAlignment="Center"
+                                                           Text="&#xE8D5;" />
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsParent}" Value="True">
+                                                        <Setter TargetName="IconText" Property="Text" Value="&#xE74A;" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsDirectory}" Value="False">
+                                                        <Setter TargetName="IconText" Property="Text" Value="&#xE7C3;" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn x:Name="FileNameColumn" Header="Name" Width="300"
+                                                    DisplayMemberBinding="{Binding Name}" />
+                                    <GridViewColumn Header="Size" Width="100"
+                                                    DisplayMemberBinding="{Binding SizeText}" />
+                                    <GridViewColumn Header="Date" Width="150"
+                                                    DisplayMemberBinding="{Binding LastWriteText}" />
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <GridSplitter Grid.Row="1" Height="8" HorizontalAlignment="Stretch" />
+
+                <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="0">
+                    <Grid>
+                        <!-- Fit preview (1~4): no ScrollViewer so images can truly fit into the panel -->
+                        <ItemsControl x:Name="imagePreviewFit"
+                                      ItemTemplate="{StaticResource PreviewLargeTemplate}"
+                                      Focusable="False"
+                                      IsTabStop="False"
+                                      Visibility="Collapsed">
+                            <ItemsControl.ItemsPanel>
+                                <StaticResource ResourceKey="PreviewPanel1" />
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+
+                        <!-- Many preview (>4): scroll + wrap thumbnails -->
+                        <ListView x:Name="imagePreviewList"
+                                  ItemTemplate="{StaticResource PreviewLargeTemplate}"
+                                  Background="Transparent" BorderThickness="0"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                  Focusable="False" IsTabStop="False"
+                                  MouseMove="imagePreviewList_MouseMove">
+                            <ListView.ItemsPanel>
+                                <StaticResource ResourceKey="PreviewPanelMany" />
+                            </ListView.ItemsPanel>
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="Margin" Value="4" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Focusable" Value="False" />
+                                    <Setter Property="IsTabStop" Value="False" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                        </ListView>
+                    </Grid>
+                </Border>
+            </Grid>
+
+                <local:ToastOverlay x:Name="ToastOverlay" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsHitTestVisible="False" />
+            </Grid>
+        </DockPanel>
+    </Grid>
+</Window>
+

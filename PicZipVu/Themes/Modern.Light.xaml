@@ -1,0 +1,37 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- App overlay tokens (light) -->
+    <Color x:Key="PicZipVu.Color.CardShadow">#FF000000</Color>
+
+    <SolidColorBrush x:Key="PicZipVu.Brush.MenuHover" Color="#12000000" />
+    <SolidColorBrush x:Key="PicZipVu.Brush.MenuPressed" Color="#1E000000" />
+    <SolidColorBrush x:Key="PicZipVu.Brush.ItemHover" Color="#0D000000" />
+    <SolidColorBrush x:Key="PicZipVu.Brush.ItemSelected" Color="#16000000" />
+    <SolidColorBrush x:Key="PicZipVu.Brush.FavoriteChipBackground" Color="#FFF0F1F3" />
+    <SolidColorBrush x:Key="PicZipVu.Brush.SplitterHover" Color="#0A000000" />
+    <SolidColorBrush x:Key="PicZipVu.Brush.TabHoverBackground" Color="#0A000000" />
+    <SolidColorBrush x:Key="PicZipVu.Brush.TabSelectedBackground" Color="#12000000" />
+
+    <!-- Semantic token aliases matching ui-ux-guideline.md -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#FFF3F3F3" />
+    <SolidColorBrush x:Key="HoverBackgroundBrush" Color="#FFE5E5E5" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FF000000" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF5D5D5D" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#33000000" />
+
+    <!-- App accent (light): keep primary actions clearly visible -->
+    <SolidColorBrush x:Key="PicZipVu.Brush.Accent" Color="#FF0078D4" />
+    <SolidColorBrush x:Key="PicZipVu.Brush.AccentHover" Color="#FF106EBE" />
+    <SolidColorBrush x:Key="PicZipVu.Brush.AccentPressed" Color="#FF005A9E" />
+    <SolidColorBrush x:Key="PicZipVu.Brush.AccentDisabled" Color="#FFE1E1E1" />
+
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF0078D4" />
+    <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFFFF" />
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Modern.Common.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+</ResourceDictionary>

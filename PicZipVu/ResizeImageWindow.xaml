@@ -1,0 +1,169 @@
+<Window x:Class="PicZipVu.ResizeImageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="이미지 리사이즈"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        KeyDown="Window_KeyDown">
+    <Border Style="{StaticResource CardBorder}" Margin="12" Padding="16">
+        <Grid Width="460">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="12" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="12" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="12" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="이미지 리사이즈" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                <TextBlock x:Name="SelectedCountText" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+            </StackPanel>
+
+            <!-- Profile row -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <ComboBox x:Name="ProfileCombo"
+                          Grid.Column="0"
+                          DisplayMemberPath="Name"
+                          SelectionChanged="ProfileCombo_SelectionChanged" />
+                <Button Grid.Column="2" MinWidth="64" Content="저장" Click="SaveProfileButton_Click" />
+                <Button Grid.Column="4" MinWidth="64" Content="삭제" Click="DeleteProfileButton_Click" />
+            </Grid>
+
+            <!-- 변수 -->
+            <Border Grid.Row="4"
+                    CornerRadius="{StaticResource PicZipVu.Corner.S}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="변수" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal">
+                        <RadioButton x:Name="PixelModeRadio" GroupName="SizeModeGroup" Content="픽셀" Checked="SizeModeRadio_Checked" />
+                        <RadioButton x:Name="PercentModeRadio" GroupName="SizeModeGroup" Content="%" Margin="16,0,0,0" Checked="SizeModeRadio_Checked" />
+                    </StackPanel>
+
+                    <Grid Grid.Row="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="70" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="6" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock x:Name="WidthLabelText" Grid.Row="0" Grid.Column="0" Text="너비" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" />
+                        <TextBox x:Name="WidthTextBox" Grid.Row="0" Grid.Column="1" TextChanged="SizeTextBox_TextChanged" />
+                        <Button x:Name="PresetButton" Grid.Row="0" Grid.Column="3" Grid.RowSpan="3" MinWidth="36" VerticalAlignment="Stretch" Content="&gt;&gt;" Click="PresetButton_Click" ToolTip="자주 쓰는 크기 프리셋" />
+
+                        <TextBlock x:Name="HeightLabelText" Grid.Row="2" Grid.Column="0" Text="높이" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" />
+                        <TextBox x:Name="HeightTextBox" Grid.Row="2" Grid.Column="1" TextChanged="SizeTextBox_TextChanged" />
+                    </Grid>
+
+                    <StackPanel Grid.Row="6">
+                        <CheckBox x:Name="KeepAspectCheck" Content="비율 유지" Checked="KeepAspectCheck_Checked" />
+                        <CheckBox x:Name="FitBoxCheck" Content="맞추기 (너비/높이)" Margin="0,6,0,0" Checked="FitBoxCheck_Checked" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 파일 저장 -->
+            <Border Grid.Row="6"
+                    CornerRadius="{StaticResource PicZipVu.Corner.S}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="6" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="6" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="6" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="12" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="6" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="파일 저장" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+
+                    <RadioButton x:Name="SameFolderRadio" Grid.Row="2" GroupName="SaveModeGroup" Content="같은 폴더에 저장" Checked="SaveModeRadio_Checked" />
+                    <RadioButton x:Name="BackupFolderRadio" Grid.Row="4" GroupName="SaveModeGroup" Content="파일 보관 폴더에 저장 (resized)" Checked="SaveModeRadio_Checked" />
+                    <RadioButton x:Name="OtherFolderRadio" Grid.Row="6" GroupName="SaveModeGroup" Content="다른 폴더에 저장" Checked="SaveModeRadio_Checked" />
+
+                    <Grid Grid.Row="8" Margin="20,0,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="OtherFolderTextBox" Grid.Column="0" IsEnabled="False" TextChanged="OtherFolderTextBox_TextChanged" />
+                        <Button x:Name="BrowseOtherFolderButton" Grid.Column="2" MinWidth="36" Content="..." IsEnabled="False" Click="BrowseOtherFolderButton_Click" />
+                    </Grid>
+
+                    <TextBlock Grid.Row="10" Text="저장되는 파일명 앞이나 뒤에 붙일 글자" Foreground="{DynamicResource SecondaryTextBrush}" />
+
+                    <Grid Grid.Row="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <RadioButton Grid.Column="0" x:Name="PrefixRadio" GroupName="AffixPositionGroup" Content="앞" Checked="AffixPositionRadio_Checked" VerticalAlignment="Center" />
+                        <RadioButton Grid.Column="1" x:Name="SuffixRadio" GroupName="AffixPositionGroup" Content="뒤" Margin="12,0,0,0" Checked="AffixPositionRadio_Checked" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="3" x:Name="AffixTextBox" TextChanged="AffixTextBox_TextChanged" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Preview -->
+            <StackPanel Grid.Row="8">
+                <TextBlock Text="저장될 파일명" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                <TextBlock x:Name="PreviewFileNameText" Margin="0,4,0,0" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+
+            <!-- Buttons -->
+            <StackPanel Grid.Row="10" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="CancelButton" MinWidth="84" Margin="0,0,8,0" Content="취소" IsCancel="True" />
+                <Button x:Name="ResizeButton" MinWidth="96" Content="리사이즈 실행" Style="{StaticResource AccentButtonStyle}" Click="ResizeButton_Click" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

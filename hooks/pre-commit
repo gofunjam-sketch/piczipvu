@@ -1,0 +1,15 @@
+#!/bin/sh
+# PicZipVu 커밋 게이트 — verify.bat(빌드 + 전체 테스트)이 실패하면 커밋을 막는다.
+# 근거: _MD_PicZipVu/Agent_Piczipvu_작업프로세스.md §1.1
+ROOT="$(git rev-parse --show-toplevel)"
+
+"$ROOT/verify.bat"
+status=$?
+
+if [ $status -ne 0 ]; then
+  echo "[pre-commit] verify.bat failed (exit $status). 커밋이 중단되었습니다." >&2
+  echo "[pre-commit] build_log.txt / test_log.txt 를 확인하세요." >&2
+  exit 1
+fi
+
+exit 0

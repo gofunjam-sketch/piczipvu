@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 com desktop4 mp rescap">
+
+  <!--
+    Identity/Publisher는 자리표시자다. Partner Center에서 앱을 예약(reserve)한 뒤
+    Visual Studio의 "Store > Associate App with the Store"로 연결하면 실제 값으로 자동 갱신된다.
+    D-013 — 파일 연결(FileTypeAssociation).
+    D-014 — 우클릭 컨텍스트 메뉴(IExplorerCommand, PicZipVu.ShellExtension 네이티브 COM DLL).
+  -->
+  <Identity
+    Name="12345PicZipVuDev.PicZipVu"
+    Publisher="CN=PicZipVu-Dev-Placeholder"
+    Version="1.0.1.0" />
+
+  <mp:PhoneIdentity PhoneProductId="00000000-0000-0000-0000-000000000000" PhonePublisherId="00000000-0000-0000-0000-000000000000" />
+
+  <Properties>
+    <DisplayName>PicZipVu</DisplayName>
+    <PublisherDisplayName>PicZipVu</PublisherDisplayName>
+    <Logo>Images\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.22621.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="PicZipVuApp" Executable="$targetnametoken$.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="PicZipVu"
+        Description="이미지 및 압축 파일(ZIP/CBZ/RAR/CBR) 뷰어"
+        BackgroundColor="transparent"
+        Square150x150Logo="Images\Square150x150Logo.png"
+        Square44x44Logo="Images\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Images\Wide310x150Logo.png" />
+        <uap:SplashScreen Image="Images\SplashScreen.png" />
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- 압축 아카이브: ZIP/CBZ/RAR/CBR — 수익화 문서 §7.1, DECISIONS.md D-008 -->
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="piczipvu-archive">
+            <uap:SupportedFileTypes>
+              <uap:FileType>.zip</uap:FileType>
+              <uap:FileType>.cbz</uap:FileType>
+              <uap:FileType>.rar</uap:FileType>
+              <uap:FileType>.cbr</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+
+        <!-- 이미지 파일: ImageFileHelper.cs의 지원 목록과 동기화 유지 -->
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="piczipvu-image">
+            <uap:SupportedFileTypes>
+              <uap:FileType>.jpg</uap:FileType>
+              <uap:FileType>.jpeg</uap:FileType>
+              <uap:FileType>.png</uap:FileType>
+              <uap:FileType>.gif</uap:FileType>
+              <uap:FileType>.bmp</uap:FileType>
+              <uap:FileType>.webp</uap:FileType>
+              <uap:FileType>.avif</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+
+        <!-- D-014: 우클릭 컨텍스트 메뉴 — PicZipVu.ShellExtension.vcxproj가 만드는 네이티브 COM DLL을
+             surrogate(dllhost.exe)에서 실행한다. CLSID는 PicZipVu.ShellExtension/Guids.h와 동일해야 한다. -->
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="PicZipVu Shell Extension">
+              <com:Class Id="89D43F13-9553-4EC0-B947-DB36FC960947" Path="PicZipVu.ShellExtension\PicZipVu.ShellExtension.dll" ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop4:ItemType Type=".zip">
+              <desktop4:Verb Id="PicZipVuOpen" Clsid="89D43F13-9553-4EC0-B947-DB36FC960947" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".cbz">
+              <desktop4:Verb Id="PicZipVuOpen" Clsid="89D43F13-9553-4EC0-B947-DB36FC960947" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".rar">
+              <desktop4:Verb Id="PicZipVuOpen" Clsid="89D43F13-9553-4EC0-B947-DB36FC960947" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".cbr">
+              <desktop4:Verb Id="PicZipVuOpen" Clsid="89D43F13-9553-4EC0-B947-DB36FC960947" />
+            </desktop4:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

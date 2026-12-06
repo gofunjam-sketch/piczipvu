@@ -1,0 +1,113 @@
+<Window x:Class="PicZipVu.ImageViewerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:PicZipVu"
+        Title="Image Viewer"
+        Width="1000" Height="700"
+        MinWidth="420" MinHeight="320"
+        WindowStartupLocation="CenterOwner"
+        WindowState="Maximized"
+        KeyDown="Window_KeyDown"
+        SourceInitialized="Window_SourceInitialized">
+<DockPanel LastChildFill="True">
+        <ToolBar x:Name="MainToolBar" DockPanel.Dock="Top" Padding="4,2">
+            <Button Content="Fit" Click="Fit_Click" Margin="2,0" Padding="8,2" Focusable="False" />
+            <Button Content="FitW" Click="FitWidth_Click" Margin="2,0" Padding="8,2" Focusable="False" />
+            <Button Content="FitH" Click="FitHeight_Click" Margin="2,0" Padding="8,2" Focusable="False" />
+            <Button Content="100%" Click="Actual_Click" Margin="2,0" Padding="8,2" Focusable="False" />
+            <Separator Margin="4,0" />
+            <Button Content="-" Click="ZoomOut_Click" Margin="2,0" Padding="8,2" Focusable="False" />
+            <Button Content="+" Click="ZoomIn_Click" Margin="2,0" Padding="8,2" Focusable="False" />
+            <Separator Margin="4,0" />
+            <TextBlock x:Name="ZoomLabel" Margin="8,0,0,0" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" />
+            <Separator Margin="4,0" />
+            <Button x:Name="TwoPageButton" Content="1-Page" Click="TwoPageMode_Click" Margin="2,0" Padding="8,2" Focusable="False" ToolTip="2페이지 보기 모드 전환 (1-Page / 2-Page LTR / 2-Page RTL)" />
+            <Separator Margin="4,0" />
+            <Button x:Name="FileListButton" Content="File List" Style="{StaticResource AccentButtonStyle}" Click="FileList_Click" Margin="4,0" Padding="12,2" Focusable="False" />
+        </ToolBar>
+
+        <StatusBar x:Name="ImageStatusBar" DockPanel.Dock="Bottom" Height="24"
+                   Background="{DynamicResource WindowBackgroundBrush}"
+                   BorderBrush="{DynamicResource BorderBrush}"
+                   BorderThickness="0,1,0,0">
+            <StatusBar.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                    </Grid>
+                </ItemsPanelTemplate>
+            </StatusBar.ItemsPanel>
+            <StatusBarItem Grid.Column="0">
+                <TextBlock x:Name="StatusIndex" FontSize="12" />
+            </StatusBarItem>
+            <Separator Grid.Column="1" Style="{StaticResource {x:Static StatusBar.SeparatorStyleKey}}" />
+            <StatusBarItem Grid.Column="2" HorizontalContentAlignment="Stretch">
+                <TextBlock x:Name="StatusFileName" FontSize="12" TextTrimming="CharacterEllipsis" />
+            </StatusBarItem>
+            <Separator Grid.Column="3" Style="{StaticResource {x:Static StatusBar.SeparatorStyleKey}}" />
+            <StatusBarItem Grid.Column="4">
+                <TextBlock x:Name="StatusResolution" FontSize="12" />
+            </StatusBarItem>
+        </StatusBar>
+
+        <Grid>
+            <ScrollViewer x:Name="Scroller"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto"
+                          Background="Black"
+                          PreviewMouseLeftButtonDown="Scroller_PreviewMouseLeftButtonDown"
+                          PreviewMouseLeftButtonUp="Scroller_PreviewMouseLeftButtonUp"
+                          MouseMove="Scroller_MouseMove"
+                          PreviewMouseWheel="Scroller_PreviewMouseWheel">
+                <Border Background="Black" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Grid x:Name="ImageDisplayGrid">
+                        <Image x:Name="MainImage" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <StackPanel x:Name="TwoPagePanel" Orientation="Horizontal" Visibility="Collapsed">
+                            <Image x:Name="LeftImage" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,2,0" />
+                            <Image x:Name="RightImage" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality" Margin="2,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+
+            <Border x:Name="LoadingOverlay" Background="{DynamicResource PanelBackgroundBrush}" Opacity="0.92" Visibility="Collapsed"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Padding="12" CornerRadius="8">
+                <TextBlock x:Name="LoadingOverlayText" Text="Loading..." Foreground="{DynamicResource PrimaryTextBrush}" FontSize="14" />
+            </Border>
+
+            <!-- ]/[ 이동 대상(압축파일/폴더)에 이미지가 없을 때: 이미지 영역은 비우고 이 안내만 보여준다.
+                 IsHitTestVisible=False라 마우스 팬/휠 동작을 가로막지 않는다. -->
+            <Border x:Name="EmptyContainerOverlay" Background="{DynamicResource PanelBackgroundBrush}" Opacity="0.92" Visibility="Collapsed"
+                    IsHitTestVisible="False"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Padding="24,16" CornerRadius="8">
+                <TextBlock x:Name="EmptyContainerText" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="18" FontWeight="SemiBold" />
+            </Border>
+
+            <!-- Tab으로 토글하는 좌상단 파일명/해상도 표시. 마우스 팬/휠을 가로막지 않도록 히트 테스트 제외. -->
+            <Border x:Name="FileInfoOverlay" Background="{DynamicResource PanelBackgroundBrush}" Opacity="0.85" Visibility="Collapsed"
+                    IsHitTestVisible="False"
+                    HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"
+                    Padding="10,6" CornerRadius="6">
+                <TextBlock x:Name="FileInfoText" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="13" />
+            </Border>
+
+            <Border x:Name="InfoOverlay" Background="{DynamicResource PanelBackgroundBrush}" Opacity="0.85" Visibility="Collapsed"
+                    HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="350"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBlock x:Name="InfoText" TextWrapping="Wrap" Margin="12" Foreground="{DynamicResource PrimaryTextBrush}" />
+                </ScrollViewer>
+            </Border>
+        <local:ToastOverlay x:Name="ToastOverlay" />
+        </Grid>
+    </DockPanel>
+</Window>
+

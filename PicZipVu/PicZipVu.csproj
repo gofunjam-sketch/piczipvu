@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <DocumentationFile>bin\$(Platform)\$(Configuration)\$(TargetFramework)\PicZipVu.xml</DocumentationFile>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>PicZipVu</AssemblyName>
+    <RootNamespace>PicZipVu</RootNamespace>
+    <Version>1.0.1</Version>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <MagickNetVersion>14.16.0</MagickNetVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="$(MagickNetVersion)" />
+    <PackageReference Include="SharpCompress" Version="0.50.4" />
+  </ItemGroup>
+
+  <!-- Ship license texts with the app (ImageMagick License / LGPL require them in redistributions).
+       Notice.txt comes from the Magick.NET package and exists only after restore, hence the Condition. -->
+  <ItemGroup>
+    <Content Include="$(NuGetPackageRoot)magick.net-q8-anycpu\$(MagickNetVersion)\Notice.txt"
+             Condition="Exists('$(NuGetPackageRoot)magick.net-q8-anycpu\$(MagickNetVersion)\Notice.txt')"
+             Link="licenses\Magick.NET-Notice.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\THIRD-PARTY-NOTICES.md" Link="licenses\THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
